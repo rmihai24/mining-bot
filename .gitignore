@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables — NEVER commit secrets (wallet, pool, email)
+.env
+.env.local
+
+# XMRig binary (download separately from https://github.com/xmrig/xmrig/releases)
+xmrig/
+
+# Runtime data
+earnings.db
+logs/
+*.log
+
+# Test artifacts
+test_report.json
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
+
+# Temp / backup
+*.tmp
+*.bak
+
+# Windows service install artifacts
+*.pid
+
+# Root-level docs moved to docs/ (avoid duplicates)
+/COMMANDS_REFERENCE.md
+/DEPLOYMENT.md
+/DOCKER.md
+/DOCUMENTATION_INDEX.md
+/FIXES_APPLIED.md
+/INFORME_BOT.html
+/QUICK_START_SUPER.md
+/QUICK_START.md
+/README_FINAL.md
+/SESSION_FIXES_SUMMARY.md
+/TEST_SUITE_SUMMARY.md
+/TESTING_GUIDE.md
+/TESTS_INDEX.md
+/test.txt

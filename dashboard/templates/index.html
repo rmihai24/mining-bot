@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mining Bot Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header .status {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-dot.running {
+            background: #28a745;
+        }
+        
+        .status-dot.offline {
+            background: #dc3545;
+            animation: none;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            color: #667eea;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .temperature {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 15px 0;
+        }
+        
+        .temperature.hot {
+            color: #ffc107;
+        }
+        
+        .temperature.critical {
+            color: #dc3545;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .chart-container {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .chart-container canvas {
+            max-height: 300px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .refresh-time {
+            text-align: right;
+            color: #999;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .alert-box {
+            padding: 12px 16px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+        
+        .grid-2col {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-2col {
+                grid-template-columns: 1fr;
+            }
+            
+            .header .status {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>⛏️ Mining Bot Dashboard</h1>
+            <div class="status">
+                <div class="status-item">
+                    <div class="status-dot running" id="minerStatus"></div>
+                    <span>Miner: <strong id="minerStatusText">--</strong></span>
+                </div>
+                <div class="status-item">
+                    <span>Uptime: <strong id="uptimeText">--</strong></span>
+                </div>
+                <div class="status-item">
+                    <span>Last Update: <strong id="lastUpdateText">--:--:--</strong></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Stats Grid -->
+        <div class="grid grid-2col">
+            <!-- Hashrate Card -->
+            <div class="card">
+                <h3>⚡ Hash Rate</h3>
+                <div class="stat-value" style="font-size: 28px; margin: 20px 0;">
+                    <span id="hashrate">0.00</span> H/s
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Average (1h):</span>
+                    <span class="stat-value" id="avgHashrate">--</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Uptime:</span>
+                    <span class="stat-value" id="minerUptime">--</span>
+                </div>
+                <div class="actions">
+                    <button class="btn-primary" onclick="restartMiner()">↻ Restart</button>
+                    <button class="btn-danger" onclick="stopMiner()">■ Stop</button>
+                </div>
+            </div>
+            
+            <!-- Shares Card -->
+            <div class="card">
+                <h3>🎯 Shares</h3>
+                <div class="stat-row">
+                    <span class="stat-label">Accepted:</span>
+                    <span class="stat-value" id="acceptedShares">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Rejected:</span>
+                    <span class="stat-value" id="rejectedShares">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Acceptance Rate:</span>
+                    <span class="stat-value" id="acceptanceRate">--</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="acceptanceBar" style="width: 95%;">95%</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hardware Stats Grid -->
+        <div class="grid grid-2col">
+            <!-- CPU Card -->
+            <div class="card">
+                <h3>🖥️ CPU</h3>
+                <div class="stat-row">
+                    <span class="stat-label">Cores:</span>
+                    <span class="stat-value" id="cpuCores">--</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Usage:</span>
+                    <span class="stat-value" id="cpuUsage">--</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="cpuUsageBar" style="width: 45%;">45%</div>
+                </div>
+                <div class="stat-row" style="margin-top: 15px;">
+                    <span class="stat-label">Temperature:</span>
+                </div>
+                <div class="temperature" id="cpuTemp">--°C</div>
+            </div>
+            
+            <!-- GPU Card -->
+            <div class="card">
+                <h3>🎮 GPU</h3>
+                <div class="stat-row">
+                    <span class="stat-label">Devices:</span>
+                    <span class="stat-value" id="gpuCount">--</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Usage:</span>
+                    <span class="stat-value" id="gpuUsage">--</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="gpuUsageBar" style="width: 0%;">0%</div>
+                </div>
+                <div class="stat-row" style="margin-top: 15px;">
+                    <span class="stat-label">Temperature:</span>
+                </div>
+                <div class="temperature" id="gpuTemp">--°C</div>
+            </div>
+        </div>
+        
+        <!-- Memory Card -->
+        <div class="card">
+            <h3>💾 System Memory</h3>
+            <div class="stat-row">
+                <span class="stat-label">Available:</span>
+                <span class="stat-value" id="ramAvailable">-- MB</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Used:</span>
+                <span class="stat-value" id="ramUsed">-- MB</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Total:</span>
+                <span class="stat-value" id="ramTotal">-- MB</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="ramUsageBar" style="width: 30%;">30%</div>
+            </div>
+        </div>
+        
+        <!-- Charts -->
+        <div class="chart-container">
+            <h3 style="margin-bottom: 20px; color: #667eea;">📈 Hash Rate History</h3>
+            <canvas id="hashrateChart"></canvas>
+        </div>
+        
+        <div class="chart-container">
+            <h3 style="margin-bottom: 20px; color: #667eea;">🌡️ Temperature History</h3>
+            <canvas id="temperatureChart"></canvas>
+        </div>
+        
+        <div class="refresh-time">
+            Last refresh: <span id="refreshTime">--:--:--</span>
+        </div>
+    </div>
+    
+    <script>
+        // Data storage for charts
+        const maxChartPoints = 60;
+        let hashrateHistory = [];
+        let temperatureHistory = [];
+        let timestampHistory = [];
+        
+        // Charts
+        let hashrateChart, temperatureChart;
+        
+        // Initialize
+        function init() {
+            initCharts();
+            updateDashboard();
+            setInterval(updateDashboard, 2000);  // Update every 2 seconds
+        }
+        
+        function initCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                    }
+                }
+            };
+            
+            // Hashrate chart
+            const hashrateCtx = document.getElementById('hashrateChart').getContext('2d');
+            hashrateChart = new Chart(hashrateCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Hash Rate (H/s)',
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: chartOptions
+            });
+            
+            // Temperature chart
+            const tempCtx = document.getElementById('temperatureChart').getContext('2d');
+            temperatureChart = new Chart(tempCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'CPU Temp (°C)',
+                            data: [],
+                            borderColor: '#ffc107',
+                            backgroundColor: 'rgba(255, 193, 7, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'GPU Temp (°C)',
+                            data: [],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: chartOptions
+            });
+        }
+        
+        async function updateDashboard() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                updateMinerStats(data.miner);
+                updateHardwareStats(data.hardware);
+                updateCharts(data.miner, data.hardware);
+                updateTime();
+            } catch (error) {
+                console.error('Error updating dashboard:', error);
+            }
+        }
+        
+        function updateMinerStats(miner) {
+            if (!miner) return;
+            
+            // Update status
+            const statusDot = document.getElementById('minerStatus');
+            const statusText = document.getElementById('minerStatusText');
+            
+            if (miner.running) {
+                statusDot.className = 'status-dot running';
+                statusText.textContent = 'Running';
+            } else {
+                statusDot.className = 'status-dot offline';
+                statusText.textContent = 'Offline';
+            }
+            
+            // Update hashrate
+            document.getElementById('hashrate').textContent = (miner.hashrate_hs || 0).toFixed(2);
+            
+            // Update uptime
+            const uptimeSeconds = miner.uptime_seconds || 0;
+            document.getElementById('minerUptime').textContent = formatUptime(uptimeSeconds);
+            
+            // Update shares
+            document.getElementById('acceptedShares').textContent = miner.accepted_shares || 0;
+            document.getElementById('rejectedShares').textContent = miner.rejected_shares || 0;
+            
+            // Calculate acceptance rate
+            const total = (miner.accepted_shares || 0) + (miner.rejected_shares || 0);
+            if (total > 0) {
+                const rate = ((miner.accepted_shares || 0) / total * 100).toFixed(1);
+                document.getElementById('acceptanceRate').textContent = rate + '%';
+                document.getElementById('acceptanceBar').style.width = rate + '%';
+                document.getElementById('acceptanceBar').textContent = rate + '%';
+            }
+        }
+        
+        function updateHardwareStats(hardware) {
+            if (!hardware) return;
+            
+            // CPU
+            if (hardware.cpu) {
+                document.getElementById('cpuCores').textContent = hardware.cpu.count || '--';
+                document.getElementById('cpuUsage').textContent = (hardware.cpu.usage_percent || 0).toFixed(1) + '%';
+                document.getElementById('cpuUsageBar').style.width = (hardware.cpu.usage_percent || 0) + '%';
+                
+                if (hardware.cpu.temperature) {
+                    const temp = hardware.cpu.temperature;
+                    const tempEl = document.getElementById('cpuTemp');
+                    tempEl.textContent = temp.toFixed(1) + '°C';
+                    
+                    tempEl.className = 'temperature';
+                    if (temp > 80) tempEl.className += ' critical';
+                    else if (temp > 75) tempEl.className += ' hot';
+                }
+            }
+            
+            // RAM
+            if (hardware.ram) {
+                document.getElementById('ramAvailable').textContent = (hardware.ram.available_mb || 0).toFixed(0) + ' MB';
+                document.getElementById('ramUsed').textContent = (hardware.ram.used_mb || 0).toFixed(0) + ' MB';
+                document.getElementById('ramTotal').textContent = (hardware.ram.total_mb || 0).toFixed(0) + ' MB';
+                document.getElementById('ramUsageBar').style.width = (hardware.ram.percent || 0) + '%';
+            }
+            
+            // GPU
+            if (hardware.gpu) {
+                document.getElementById('gpuCount').textContent = hardware.gpu.type || 'Not detected';
+                if (hardware.gpu.temperature) {
+                    const temp = hardware.gpu.temperature;
+                    const tempEl = document.getElementById('gpuTemp');
+                    tempEl.textContent = temp.toFixed(1) + '°C';
+                    
+                    tempEl.className = 'temperature';
+                    if (temp > 83) tempEl.className += ' critical';
+                    else if (temp > 75) tempEl.className += ' hot';
+                }
+            }
+        }
+        
+        function updateCharts(miner, hardware) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString();
+            
+            // Add data point
+            hashrateHistory.push(miner.hashrate_hs || 0);
+            temperatureHistory.push({
+                cpu: hardware.cpu?.temperature || 0,
+                gpu: hardware.gpu?.temperature || 0
+            });
+            timestampHistory.push(timeStr);
+            
+            // Keep only last N points
+            if (hashrateHistory.length > maxChartPoints) {
+                hashrateHistory.shift();
+                temperatureHistory.shift();
+                timestampHistory.shift();
+            }
+            
+            // Update hashrate chart
+            hashrateChart.data.labels = timestampHistory;
+            hashrateChart.data.datasets[0].data = hashrateHistory;
+            hashrateChart.update();
+            
+            // Update temperature chart
+            temperatureChart.data.labels = timestampHistory;
+            temperatureChart.data.datasets[0].data = temperatureHistory.map(t => t.cpu);
+            temperatureChart.data.datasets[1].data = temperatureHistory.map(t => t.gpu);
+            temperatureChart.update();
+        }
+        
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('lastUpdateText').textContent = now.toLocaleTimeString();
+            document.getElementById('refreshTime').textContent = now.toLocaleTimeString();
+        }
+        
+        function formatUptime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            return `${hours}h ${minutes}m`;
+        }
+        
+        async function restartMiner() {
+            if (confirm('Restart miner?')) {
+                try {
+                    const response = await fetch('/api/miner/control/restart', { method: 'POST' });
+                    const data = await response.json();
+                    alert('Miner restart initiated');
+                } catch (error) {
+                    alert('Error: ' + error);
+                }
+            }
+        }
+        
+        async function stopMiner() {
+            if (confirm('Stop miner?')) {
+                try {
+                    const response = await fetch('/api/miner/control/stop', { method: 'POST' });
+                    const data = await response.json();
+                    alert('Miner stopped');
+                } catch (error) {
+                    alert('Error: ' + error);
+                }
+            }
+        }
+        
+        // Start
+        window.onload = init;
+    </script>
+</body>
+</html>

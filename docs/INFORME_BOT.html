@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INFORME BOT DE MINERIA - mining_bot</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --primary: #0b5cab;
+      --primary-soft: #d9ebff;
+      --ok: #157347;
+      --warn: #b26a00;
+      --bad: #b42318;
+      --code-bg: #101522;
+      --code-text: #dbe7ff;
+      --code-key: #7dd3fc;
+      --code-str: #86efac;
+      --code-com: #94a3b8;
+      --border: #dce1e7;
+      --shadow: 0 12px 24px rgba(16, 24, 40, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Trebuchet MS", "Gill Sans", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 0% 0%, #e8f3ff 0%, transparent 35%),
+        radial-gradient(circle at 100% 0%, #fff5db 0%, transparent 30%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    .container {
+      width: min(1120px, 94vw);
+      margin: 26px auto 36px;
+    }
+
+    header {
+      background: linear-gradient(115deg, #0b5cab 0%, #0f7ccf 58%, #19a0d2 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 24px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.5vw, 1.9rem);
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      color: #e7f3ff;
+      font-size: 0.98rem;
+    }
+
+    nav {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #0c3558;
+      background: #e8f4ff;
+      border: 1px solid #b9dfff;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    section {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: #093b6a;
+      border-left: 5px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    h3 {
+      margin: 15px 0 8px;
+      font-size: 1rem;
+      color: #0f4a7e;
+    }
+
+    p { margin: 8px 0; }
+
+    ul, ol {
+      margin: 8px 0 8px 20px;
+      padding: 0;
+    }
+
+    .note {
+      border-left: 4px solid var(--warn);
+      background: #fff7e8;
+      color: #66420a;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+
+    .status {
+      display: inline-block;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      letter-spacing: 0.2px;
+    }
+
+    .status.bad { background: #ffe1de; color: #8b1c13; border: 1px solid #ffb4ad; }
+    .status.warn { background: #fff0d8; color: #8a5200; border: 1px solid #ffcf83; }
+    .status.ok { background: #ddfbe9; color: #0f5c37; border: 1px solid #9ce8be; }
+
+    pre {
+      margin: 10px 0;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 10px;
+      border: 1px solid #24324e;
+      padding: 12px;
+      overflow: auto;
+      font-size: 0.9rem;
+      line-height: 1.35;
+    }
+
+    code { font-family: Consolas, "Courier New", monospace; }
+
+    .k { color: var(--code-key); font-weight: 700; }
+    .s { color: var(--code-str); }
+    .c { color: var(--code-com); font-style: italic; }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      margin: 10px 0;
+    }
+
+    .table th, .table td {
+      border: 1px solid var(--border);
+      padding: 9px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .table th { background: var(--primary-soft); }
+
+    footer {
+      margin-top: 16px;
+      background: #f0f7ff;
+      border: 1px solid #cfe6ff;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    @media (max-width: 740px) {
+      section { padding: 14px; }
+      nav a { font-size: 0.86rem; }
+      .table { font-size: 0.87rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>INFORME TECNICO DEL BOT DE MINERIA</h1>
+      <p class="subtitle">Proyecto analizado: mining_bot | Fecha: 2026-03-14 | Enfoque: arquitectura, funcionamiento, arranque, diagnostico y mejoras</p>
+      <nav>
+        <a href="#estructura">1) ESTRUCTURA</a>
+        <a href="#funcionamiento">2) FUNCIONAMIENTO</a>
+        <a href="#arranque">3) ARRANQUE</a>
+        <a href="#diagnostico">4) DIAGNOSTICO</a>
+        <a href="#mejoras">5) MEJORAS</a>
+      </nav>
+    </header>
+
+    <section id="estructura">
+      <h2>1. ESTRUCTURA DEL PROYECTO</h2>
+
+      <h3>Arquitectura general (modulos, clases y ficheros clave)</h3>
+      <table class="table">
+        <thead>
+          <tr><th>Componente</th><th>Archivo</th><th>Funcion</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Orquestador</td><td>main.py</td><td>Inicializa y coordina monitor, minero, watchdog, tracker y dashboard.</td></tr>
+          <tr><td>Configuracion</td><td>config.py + .env</td><td>Variables de pools, wallet, umbrales termicos, logging y dashboard.</td></tr>
+          <tr><td>Control del minero</td><td>miner_controller.py</td><td>Genera xmrig_config.json, arranca XMRig y parsea logs para hashrate/shares.</td></tr>
+          <tr><td>Monitor de hardware</td><td>hardware_monitor.py</td><td>CPU/RAM/GPU y chequeo termico.</td></tr>
+          <tr><td>Watchdog</td><td>watchdog.py</td><td>Reinicio por muerte de proceso o hashrate 0 repetido.</td></tr>
+          <tr><td>Ganancias</td><td>earnings_tracker.py</td><td>Consulta API del pool y guarda historico en SQLite.</td></tr>
+          <tr><td>Retiros</td><td>withdrawal.py</td><td>Comprueba umbral y registra retiro simulado.</td></tr>
+          <tr><td>Alertas</td><td>alerts.py</td><td>Alertas por email para temperatura, conectividad y hashrate.</td></tr>
+          <tr><td>Dashboard</td><td>dashboard/app.py</td><td>API y UI de control/monitorizacion en Flask.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        Hay una duplicidad estructural importante: existen modulos en raiz y tambien en modules/.<br>
+        main.py usa modulos de raiz, mientras test_mining_bot.py y validate.py usan modules/.
+      </div>
+
+      <h3>Diagrama de flujo principal (ASCII)</h3>
+      <pre><code>+-------------------------+
+| python main.py          |
++------------+------------+
+             |
+             v
++-------------------------+
+| MiningConfig.validate() |
++------------+------------+
+             |
+             v
++-------------------------+
+| MiningBotOrchestrator   |
++------------+------------+
+             |
+   +---------+---------+---------+---------+
+   |         |         |         |         |
+   v         v         v         v         v
+Hardware   Miner    Watchdog  Earnings  Dashboard
+Monitor   Controller  (1 min) (1 hora)   Flask
+ (5s)     -> XMRig               |         |
+   |        + parse log          |         +--> /api/stats
+   |                              \
+   +-------------------------------> SQLite earnings.db
+
+Watchdog:
+- Si proceso cae -> restart
+- Si hashrate = 0 por 3 checks -> restart
+- Reinicio periodico cada N horas</code></pre>
+
+      <h3>Dependencias externas utilizadas</h3>
+      <ul>
+        <li>Python: requests, psutil, flask, flask-cors, python-dotenv, schedule.</li>
+        <li>Mineria real: XMRig (binario externo, no implementado en Python).</li>
+        <li>Persistencia: SQLite (earnings.db).</li>
+        <li>Servicios externos: API supportxmr.com para balance/hashrate, endpoint de dificultad en monero.services.</li>
+      </ul>
+    </section>
+
+    <section id="funcionamiento">
+      <h2>2. COMO FUNCIONA</h2>
+
+      <h3>Que hace el bot paso a paso</h3>
+      <ol>
+        <li>Valida configuracion minima (wallet y pool principal).</li>
+        <li>Arranca monitor de hardware en thread daemon.</li>
+        <li>Genera xmrig_config.json con pools, randomx y opciones de CPU/GPU.</li>
+        <li>Lanza XMRig por subprocess.</li>
+        <li>Lee logs de XMRig y extrae hashrate y shares con regex.</li>
+        <li>Ejecuta watchdog para reiniciar en fallos.</li>
+        <li>Consulta cada hora API del pool para guardar earnings en SQLite.</li>
+        <li>Expone dashboard y endpoints de control (restart/stop).</li>
+      </ol>
+
+      <h3>Que algoritmo de mineria usa</h3>
+      <p>La mineria esta delegada a XMRig y se configura para RandomX (Monero). El bot Python no calcula hashes.</p>
+      <pre><code><span class="k">"randomx"</span>: {
+  <span class="k">"mode"</span>: <span class="s">"auto"</span>,
+  <span class="k">"init-avx2"</span>: -1,
+  <span class="k">"rdmsr"</span>: true
+}</code></pre>
+
+      <h3>Como se conecta al pool o a la red</h3>
+      <ul>
+        <li>XMRig abre conexion Stratum a PRIMARY_POOL y, en fallback, SECONDARY_POOL.</li>
+        <li>El wallet se envia como user en la config de XMRig.</li>
+        <li>El bot usa requests para consultar API HTTP del pool (stats y balance).</li>
+      </ul>
+
+      <h3>Como gestiona jobs, nonces y envio de shares</h3>
+      <ul>
+        <li>Jobs/nonces/shares los gestiona internamente XMRig (C/C++), no el bot Python.</li>
+        <li>Python solo observa resultados leyendo logs y contando accepted/rejected shares.</li>
+        <li>Si falla el parseo de log, el bot puede creer que el hashrate es 0 aunque XMRig siga trabajando.</li>
+      </ul>
+    </section>
+
+    <section id="arranque">
+      <h2>3. COMO SE PONE EN MARCHA</h2>
+
+      <h3>Requisitos previos</h3>
+      <ul>
+        <li>Python 3.10+.</li>
+        <li>Conexion a Internet estable y salida al puerto de pool (ej. 3333 TCP).</li>
+        <li>Wallet Monero valida.</li>
+        <li>XMRig instalado (setup.py lo descarga).</li>
+      </ul>
+
+      <h3>Pasos de instalacion</h3>
+      <ol>
+        <li>Entrar en carpeta mining_bot.</li>
+        <li>Ejecutar setup automatico.</li>
+        <li>Revisar/editar .env.</li>
+        <li>Lanzar main.py.</li>
+      </ol>
+
+      <h3>Configuracion necesaria</h3>
+      <pre><code><span class="k">WALLET_ADDRESS</span>=tu_wallet_monero
+<span class="k">PRIMARY_POOL</span>=pool.supportxmr.com:3333
+<span class="k">SECONDARY_POOL</span>=xmrvsbeast.com:3333
+<span class="k">WORKER_NAME</span>=bot_worker_01
+<span class="k">USE_CPU</span>=true
+<span class="k">USE_GPU</span>=false
+<span class="k">FLASK_PORT</span>=5000</code></pre>
+
+      <h3>Comandos exactos para ejecutarlo</h3>
+      <pre><code># Instalacion automatica
+python setup.py
+
+# Arranque directo
+python main.py
+
+# En Windows (script)
+run_mining_bot.bat
+
+# Validacion rapida
+python validate.py</code></pre>
+    </section>
+
+    <section id="diagnostico">
+      <h2>4. DIAGNOSTICO - FUNCIONA BIEN?</h2>
+
+      <h3>Errores evidentes o logica rota</h3>
+      <ul>
+        <li><strong>Shutdown incompleto:</strong> main.py no guarda referencia al miner en self, y shutdown() no llama realmente a stop() del proceso activo.</li>
+        <li><strong>Thread de lectura de logs infinito:</strong> while True en _start_output_reader(), no se detiene al apagar.</li>
+        <li><strong>Inconsistencia de arquitectura:</strong> versiones distintas en raiz y modules/; tests validan una implementacion distinta a la que ejecuta main.py.</li>
+        <li><strong>Path inconsistente en config:</strong> XMRIG_PATH se define pero miner_controller.py busca rutas hardcodeadas y no usa ese valor.</li>
+        <li><strong>Metrica de uptime incorrecta:</strong> hardware_monitor._get_system_metrics usa psutil.boot_time() como uptime_seconds sin restar tiempo actual.</li>
+      </ul>
+
+      <h3>Partes incompletas (TODOs, stubs, codigo muerto)</h3>
+      <ul>
+        <li>withdrawal.py no ejecuta retiro real, solo logging informativo.</li>
+        <li>schedule esta en requirements pero no se usa.</li>
+        <li>test_mining_bot.py tiene placeholders y asunciones que no cuadran con la API real de los modulos de raiz.</li>
+      </ul>
+
+      <h3>Robustez de conexion al pool y reconexion</h3>
+      <ul>
+        <li>La reconexion real la hace XMRig (buena base).</li>
+        <li>PoolManager existe pero no esta integrado en el flujo de main.py, por lo que su failover no gobierna el minero activo.</li>
+        <li>Dependencia de parseo de logs para hashrate puede disparar reinicios falsos.</li>
+      </ul>
+
+      <h3>Veredicto final</h3>
+      <p><span class="status warn">FUNCIONA CON RESERVAS</span></p>
+      <p>El bot puede arrancar y minar porque XMRig hace el trabajo principal, pero la orquestacion tiene defectos de cierre, duplicidad de codigo y observabilidad fragil que reducen fiabilidad operativa en ejecucion prolongada.</p>
+    </section>
+
+    <section id="mejoras">
+      <h2>5. MEJORAS RECOMENDADAS</h2>
+
+      <h3>Mejora 1 - Parada limpia del minero y threads</h3>
+      <p><strong>Problema que resuelve:</strong> evita procesos colgados y fuga de threads al cerrar.</p>
+      <p><strong>Prioridad:</strong> Alta</p>
+      <pre><code class="language-python"><span class="k"># main.py (cambios)</span>
+<span class="k">class</span> MiningBotOrchestrator:
+    <span class="k">def</span> __init__(self):
+        ...
+        self.miner = <span class="k">None</span>
+
+    <span class="k">def</span> start_miner_controller(self):
+        ...
+        self.miner = miner
+        <span class="k">return</span> miner
+
+    <span class="k">def</span> shutdown(self):
+        self.running = <span class="k">False</span>
+        <span class="k">if</span> self.miner:
+            self.miner.stop(force=<span class="k">False</span>)
+        <span class="k">for</span> thread <span class="k">in</span> self.threads:
+            <span class="k">if</span> thread.is_alive():
+                thread.join(timeout=5)</code></pre>
+
+      <h3>Mejora 2 - Controlar fin del log reader</h3>
+      <p><strong>Problema que resuelve:</strong> elimina loop infinito y mejora apagado limpio.</p>
+      <p><strong>Prioridad:</strong> Alta</p>
+      <pre><code class="language-python"><span class="k"># miner_controller.py (cambio en _start_output_reader)</span>
+<span class="k">def</span> read_log_file():
+    last_pos = 0
+    <span class="k">while</span> self.running:
+        <span class="k">try</span>:
+            <span class="k">if</span> os.path.exists('logs/xmrig.log'):
+                <span class="k">with</span> open('logs/xmrig.log', 'r', encoding='utf-8', errors='replace') <span class="k">as</span> f:
+                    f.seek(last_pos)
+                    <span class="k">for</span> line <span class="k">in</span> f.readlines():
+                        self._parse_xmrig_output(line.strip())
+                    last_pos = f.tell()
+        <span class="k">except</span> Exception <span class="k">as</span> e:
+            self.logger.warning(f"Log reader error: {e}")
+        time.sleep(1)
+    self.logger.info("Log reader stopped")</code></pre>
+
+      <h3>Mejora 3 - Unificar modulos (raiz vs modules)</h3>
+      <p><strong>Problema que resuelve:</strong> evita que tests y runtime usen codigos distintos.</p>
+      <p><strong>Prioridad:</strong> Alta</p>
+      <pre><code class="language-python"><span class="k"># main.py (imports coherentes)</span>
+<span class="k">from</span> modules.hardware_monitor <span class="k">import</span> HardwareMonitor
+<span class="k">from</span> modules.miner_controller <span class="k">import</span> MinerController
+<span class="k">from</span> modules.watchdog <span class="k">import</span> MinerWatchdog
+<span class="k">from</span> modules.earnings_tracker <span class="k">import</span> EarningsTracker
+<span class="k">from</span> modules.withdrawal <span class="k">import</span> WithdrawalManager
+
+<span class="c"># Luego eliminar duplicados de raiz o redirigirlos a wrappers compatibles.</span></code></pre>
+
+      <h3>Mejora 4 - Usar XMRig HTTP API para stats (no regex de log)</h3>
+      <p><strong>Problema que resuelve:</strong> lectura robusta de hashrate/shares sin depender del formato textual del log.</p>
+      <p><strong>Prioridad:</strong> Media</p>
+      <pre><code class="language-python"><span class="k">import</span> requests
+
+<span class="k">def</span> _read_xmrig_api(self):
+    <span class="k">try</span>:
+        resp = requests.get(<span class="s">"http://127.0.0.1:16000/2/summary"</span>, timeout=3)
+        <span class="k">if</span> resp.status_code == 200:
+            data = resp.json()
+            self.current_hashrate = float(data.get(<span class="s">"hashrate"</span>, {}).get(<span class="s">"total"</span>, [0,0,0])[1] <span class="k">or</span> 0)
+            self.stats['accepted_shares'] = int(data.get(<span class="s">"results"</span>, {}).get(<span class="s">"accepted"</span>, 0))
+            self.stats['rejected_shares'] = int(data.get(<span class="s">"results"</span>, {}).get(<span class="s">"rejected"</span>, 0))
+    <span class="k">except</span> Exception <span class="k">as</span> e:
+        self.logger.debug(f"XMRig API unavailable: {e}")</code></pre>
+
+      <h3>Mejora 5 - Integrar PoolManager real en el ciclo principal</h3>
+      <p><strong>Problema que resuelve:</strong> failover controlado por el bot y no solo por defaults del binario.</p>
+      <p><strong>Prioridad:</strong> Media</p>
+      <pre><code class="language-python"><span class="k"># main.py</span>
+<span class="k">def</span> start_pool_manager(self):
+    <span class="k">from</span> pool_manager <span class="k">import</span> PoolManager
+    self.pool_manager = PoolManager()
+
+    <span class="k">def</span> pool_loop():
+        <span class="k">while</span> self.running:
+            switched = self.pool_manager.check_failover()
+            <span class="k">if</span> switched <span class="k">and</span> self.miner:
+                self.miner._generate_config()
+                self.miner.restart()
+            time.sleep(MiningConfig.POOL_FAILOVER_CHECK_MINUTES * 60)
+
+    t = threading.Thread(target=pool_loop, daemon=True, name=<span class="s">"PoolManager"</span>)
+    t.start()
+    self.threads.append(t)</code></pre>
+
+      <h3>Mejora 6 - Validacion estricta de wallet y parsing seguro de ALERT_EMAIL</h3>
+      <p><strong>Problema que resuelve:</strong> evita mineria mal dirigida y errores por parseo de credenciales con ':' en passwords.</p>
+      <p><strong>Prioridad:</strong> Media</p>
+      <pre><code class="language-python"><span class="k"># config.py</span>
+<span class="k">import</span> re
+
+<span class="k">if</span> <span class="k">not</span> re.match(<span class="s">r'^[48][1-9A-HJ-NP-Za-km-z]{94,105}$'</span>, cls.WALLET_ADDRESS):
+    errors.append(<span class="s">"WALLET_ADDRESS formato invalido"</span>)
+
+<span class="k"># alerts.py (parse robusto)</span>
+parts = config_str.split(':', 3)
+<span class="k">if</span> len(parts) == 4:
+    smtp_server, smtp_port, sender_email, sender_password = parts</code></pre>
+    </section>
+
+    <footer>
+      <h3>Resumen ejecutivo (max 5 lineas)</h3>
+      <p>El proyecto puede minar porque delega correctamente el trabajo PoW en XMRig (RandomX + Stratum).</p>
+      <p>La fiabilidad operativa baja por shutdown incompleto, parsing fragil de logs y duplicidad de modulos.</p>
+      <p>La capa de monitorizacion y dashboard es util, pero no gobierna completamente failover/reconexion.</p>
+      <p>Con las mejoras propuestas de prioridad alta, el bot pasa de funcional a operable 24/7 con menos riesgo.</p>
+      <p>Estado actual recomendado: FUNCIONA CON RESERVAS.</p>
+    </footer>
+  </div>
+</body>
+</html>
